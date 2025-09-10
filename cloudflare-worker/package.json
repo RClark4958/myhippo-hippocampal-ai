@@ -1,0 +1,21 @@
+{
+  "name": "myhippo-transcription-worker",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker for automated Deepgram transcription",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "create-db": "wrangler d1 create myhippo-transcriptions",
+    "init-db": "wrangler d1 execute myhippo-transcriptions --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.31.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.873.0",
+    "@cloudflare/workers-types": "^4.20240117.0",
+    "dotenv": "^17.2.1"
+  }
+}

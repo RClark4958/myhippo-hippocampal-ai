@@ -1,0 +1,57 @@
+name = "myhippo-transcription"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+# Bindings for R2 buckets
+[[r2_buckets]]
+binding = "AUDIO_BUCKET"
+bucket_name = "myhippo-audio-files"
+
+[[r2_buckets]]
+binding = "TRANSCRIPTION_BUCKET"
+bucket_name = "myhippo-transcriptions"
+
+# Bindings for D1 database (for tracking jobs)
+[[d1_databases]]
+binding = "DB"
+database_name = "myhippo-transcriptions"
+database_id = "9f0d3531-d4c2-478d-aefc-f985a0ba4356"
+
+# Bindings for Queues
+[[queues.producers]]
+binding = "TRANSCRIPTION_QUEUE"
+queue = "transcription-jobs"
+
+[[queues.consumers]]
+queue = "transcription-jobs"
+max_batch_size = 10
+max_batch_timeout = 30
+
+# Environment variables (set these in dashboard or with wrangler secret)
+[vars]
+DEEPGRAM_API_URL = "https://api.deepgram.com/v1/listen"
+TRANSCRIPTION_MODEL = "nova-3"
+LANGUAGE = "en"
+WORKER_URL = "https://myhippo-transcription.sodabubbles.workers.dev"
+MAX_FILE_SIZE_MB = "50"
+
+# KV namespace for caching and state
+[[kv_namespaces]]
+binding = "CACHE"
+id = "5f3345a9a11c41ad973736058b100d2f"
+
+# AI binding for embeddings and chat
+[ai]
+binding = "AI"
+
+# Vectorize binding for vector search
+[[vectorize]]
+binding = "VECTOR_INDEX"
+index_name = "myhippo-transcriptions-index"
+
+# Cron triggers for scheduled cleanup tasks
+[triggers]
+crons = ["*/30 * * * *", "0 */6 * * *"]
+# First cron: Every 30 minutes - check for stuck jobs
+# Second cron: Every 6 hours - cleanup old multipart uploads
