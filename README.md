@@ -1,31 +1,51 @@
-# MyHippo Audio Transcription System
+# MyHippo - Your Personal Memory Augmentation System
 
-An automated audio transcription pipeline using Cloudflare services and Deepgram API. This system watches for audio files on your local computer, uploads them to Cloudflare R2, and automatically transcribes them using Deepgram's Nova model.
+Transform your memory into a superpower. MyHippo creates a complete, searchable record of your life by automatically transcribing every conversation, meeting, and thought. Using advanced RAG (Retrieval-Augmented Generation) technology with LLMs, you can query your entire audio history like having perfect recall.
 
-## Features
+Never forget a commitment, lose an insight, or miss a detail again. Your external brain that makes you more capable and powerful in both work and personal life.
 
-- 🎙️ Automatic audio file detection and upload
+## Core Features
+
+### Memory Augmentation
+- 🧠 **RAG-Powered Search**: Query your entire life's conversations using natural language
+- 🤖 **LLM Integration**: Built-in OpenAI and Cloudflare AI integration for intelligent analysis
+- 💬 **Conversational Interface**: Chat with your memories - ask questions like "What did we discuss about the product roadmap last Tuesday?"
+- 🔍 **Semantic Search**: Find conversations by meaning, not just keywords
+- 📈 **Pattern Recognition**: Identify trends and insights across all your interactions
+
+### Automatic Transcription Pipeline
+- 🎙️ Continuous audio capture and automatic file detection
 - ☁️ Cloudflare R2 storage with intelligent lifecycle policies
-- 🤖 Deepgram Nova model transcription with speaker diarization
-- 📊 Real-time monitoring dashboard
-- 💰 Cost tracking and daily usage reports
-- 🔄 Automatic retry on failures
-- 📁 Organized storage by date
-- 🔒 API key authentication for security
-- ⚡ Rate limiting (100 requests/minute)
-- 📝 Special character handling in filenames
-- 🔍 Duplicate file detection by content hash
-- 📊 Access logging and monitoring
+- 🗣️ Deepgram Nova model with speaker diarization - know who said what
+- 📊 Real-time monitoring dashboard to track your memory expansion
+- 💰 Cost tracking - typically ~$69/month for 10 hours daily recording
+- 🔄 Automatic retry on failures - never miss a memory
+- 📁 Chronologically organized storage for easy retrieval
+- 🔒 Secure API key authentication
+- 🔍 Duplicate detection to avoid redundant processing
 
-## System Architecture
+## How It Works
 
+### Architecture
 ```
-Local Computer → File Watcher → R2 Upload → Cloudflare Worker → Deepgram API → R2 Storage
-                                                ↓
-                                          D1 Database
-                                                ↓
-                                          API Endpoints
+Audio Recording → Local Watcher → R2 Upload → Cloudflare Worker → Deepgram Transcription
+                                                     ↓
+                                                D1 Database
+                                                     ↓
+                                            Vector Embeddings
+                                                     ↓
+                                        RAG-Powered LLM Interface
+                                                     ↓
+                                          Natural Language Queries
 ```
+
+### The RAG Advantage
+Your transcriptions aren't just stored - they're embedded into a vector database that enables:
+- **Contextual Search**: "Find all discussions about hiring decisions"
+- **Time-based Queries**: "What were my main priorities last month?"
+- **Cross-reference Analysis**: "Compare what different clients said about pricing"
+- **Memory Reconstruction**: "Recreate the meeting from yesterday afternoon"
+- **Insight Extraction**: "What patterns exist in my one-on-ones?"
 
 ## Setup Instructions
 
@@ -39,7 +59,7 @@ Local Computer → File Watcher → R2 Upload → Cloudflare Worker → Deepgram
 ### 1. Set up Cloudflare R2 Buckets
 
 ```bash
-cd myhippo-transcription/scripts
+cd scripts
 ./setup-r2-bucket.sh
 ```
 
@@ -51,7 +71,7 @@ This will:
 ### 2. Configure Local Uploader
 
 ```bash
-cd ../local-uploader
+cd local-uploader
 cp .env.example .env
 ```
 
@@ -74,7 +94,7 @@ npm start
 ### 3. Deploy Cloudflare Worker
 
 ```bash
-cd ../cloudflare-worker
+cd cloudflare-worker
 npm install
 
 # Create D1 database
@@ -104,18 +124,46 @@ In Cloudflare dashboard:
 
 ## Usage
 
-### Automatic Processing
+### Automatic Memory Capture
 
 1. Place audio files in your configured watch directory
 2. Files are automatically uploaded to R2
 3. Worker processes files through Deepgram
-4. Transcriptions are stored in R2 with metadata in D1
+4. Transcriptions are stored and indexed for RAG retrieval
 
-### API Endpoints
+### Querying Your Memory with RAG
 
+The system provides multiple ways to interact with your transcribed memories:
+
+#### Chat Interface
+```bash
+curl -X POST https://your-worker.workers.dev/api/chat \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "What were the action items from my meeting with Sarah?",
+    "context": "last_week"
+  }'
+```
+
+#### Semantic Search
+```bash
+curl -X POST https://your-worker.workers.dev/api/search \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "discussions about project timeline",
+    "limit": 10
+  }'
+```
+
+### Core API Endpoints
+
+- `POST /api/chat` - Natural language queries with RAG
+- `POST /api/search` - Semantic search across transcriptions
 - `GET /api/status/{jobId}` - Check transcription job status
-- `GET /api/result/{jobId}` - Get transcription result
-- `GET /api/health` - Health check
+- `GET /api/result/{jobId}` - Get raw transcription result
+- `POST /api/analyze` - Deep analysis with LLM
 - `POST /api/transcribe` - Manual transcription trigger
 
 ### Monitoring
@@ -242,22 +290,40 @@ curl -X POST https://your-worker.workers.dev/api/transcribe \
 - `/api/stats/today` - Daily statistics
 - `/api/jobs/recent` - Recent jobs
 
-## Extending the System
+## Advanced RAG Features
 
-### Adding LLM Analysis
+### Memory Enhancement Capabilities
 
-The transcriptions can be processed further:
-1. Add a new queue for AI processing
-2. Use Claude or GPT-4 for analysis
-3. Extract entities, summaries, action items
-4. Build knowledge graph
+The system uses state-of-the-art RAG technology to transform your audio into queryable knowledge:
 
-### Integration Options
+#### Intelligent Analysis
+- **Action Item Extraction**: Automatically identifies and tracks commitments
+- **Entity Recognition**: Extracts people, companies, projects, and topics
+- **Sentiment Analysis**: Understand emotional context of conversations
+- **Summary Generation**: Get concise overviews of lengthy discussions
+- **Relationship Mapping**: Build a knowledge graph of your interactions
 
-- Webhook notifications on completion
-- Export to various formats (SRT, VTT, PDF)
-- Integration with note-taking apps
-- Real-time streaming transcription
+#### Query Examples
+- "What promises did I make this week?"
+- "Show me all conversations where we discussed budget"
+- "What feedback have I received about my presentations?"
+- "List all the book recommendations I've gotten"
+- "What were the outcomes of my last 5 client calls?"
+
+### Integration with LLMs
+
+The system supports multiple LLM providers for enhanced analysis:
+- **OpenAI GPT-4**: For complex reasoning and analysis
+- **Cloudflare AI**: For fast, cost-effective queries
+- **Custom Models**: Bring your own fine-tuned models
+
+### Extending the System
+
+- **Knowledge Graph Building**: Automatically construct relationship networks
+- **Pattern Detection**: Identify recurring themes and trends
+- **Predictive Insights**: Anticipate needs based on historical patterns
+- **Export Capabilities**: Generate reports, summaries, and insights
+- **API Integrations**: Connect with note-taking apps, CRMs, and calendars
 
 ## Recent Updates (August 2025)
 
@@ -288,4 +354,3 @@ For issues or questions:
 - Review Cloudflare and Deepgram documentation
 - Monitor costs daily to avoid surprises
 - See SECURITY.md for API key management
-- See CLAUDE.md for development guidance
